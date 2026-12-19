@@ -1,37 +1,13 @@
 catalogo = []
 def buscar(a):
-    for i in catalogo:
-        if a == i[0]:
-            return i
+    for produto in catalogo:
+        if a == produto[0]:
+            return produto
 def cadastrar():
-        while True:
-            try:
-                cod = int(input('Digite o código: '))
-                if cod < 0:
-                    print('Código inválido!')
-                resultado = buscar(cod)
-                if resultado is not None:
-                    print("Produto já cadastrado")
-                    continue
-                break
-            except ValueError:
-                print('Digite apenas números!')
-        while True:
-            name = input('Digite o nome: ').strip()
-            if name == '':
-                print('Digite o nome do produto!')
-                continue
-            break
-        while True:
-            try:
-                preco = float(input('Digite o preço: '))
-                if preco < 0:
-                    print('Preço inválido')
-                    continue
-                break
-            except ValueError:
-                print('Digite apenas números!')
-        catalogo.append([cod, name, preco])
+        codigo = ler_codigo(cadastro=True)
+        nome = ler_nome()
+        preco = ler_preco()
+        catalogo.append([codigo, nome, preco]) 
         print('Produto adicionado! ')
 def exibir():
     if not catalogo:
@@ -47,53 +23,79 @@ def ordenar():
                 catalogo[j], catalogo[j + 1] = catalogo[j + 1], catalogo[j]
     print('Catálogo ordenado')
 def buscar_produto():
-    try:
-        codigo = int(input('Digite o código do produto: '))
-        resultado = buscar(codigo)
-        if resultado is not None:
-            print(f'Código: {resultado[0]}| Nome: {resultado[1]}| Preço: {resultado[2]}')
-            return
-        print('Código não encontrado!')
-    except ValueError:
-        print('Digite apenas números!')
+    codigo = ler_codigo()
+    resultado = buscar(codigo)
+    if resultado is not None:
+        print(f'Código: {resultado[0]}| Nome: {resultado[1]}| Preço: {resultado[2]}')
+        return
+    print('Código não encontrado!')
 def remover():
-    try:
-        codigo = int(input('Digite o código do produto que deseja remover: '))
-        resultado = buscar(codigo)
-        if resultado is not None:
-            catalogo.remove(resultado)
-            print('Produto removido!')
-            return
+
+    codigo = ler_codigo()
+    resultado = buscar(codigo)
+    if resultado is not None:
+        catalogo.remove(resultado)
+        print('Produto removido!')
+        return
+    print('Código não encontrado!')
+def editar():  
+    codigo = ler_codigo()
+    resultado = buscar(codigo)
+    if resultado is None:
         print('Código não encontrado!')
-    except ValueError:
-        print('Digite apenas números!')
-def editar():
-    try:
-        codigo = int(input('Digite o código do produto: '))
-        resultado = buscar(codigo)
-        if resultado is not None:
-            print('O que você deseja editar?\n1 - Nome\n2 - Preço')
+        return
+    print('O que você deseja editar?\n1 - Nome\n2 - Preço')
+    while True:
+        try:
             opcao = int(input('Escolha: '))
-            if opcao == 1:
-                novo = input('Digite o novo nome: ').strip()
-                if novo == '':
-                    print('Nome inválido!')
-                    return
-                resultado[1] = novo
-                print('Nome atualizado!')
-                return
-            elif opcao == 2:
-                newprice = float(input('Digite o novo preço: '))
-                if newprice < 0:
-                    print('Preço inválido!')
-                    return
-                resultado[2] = newprice
-                print('Preço atualizado!')
-                return
-            return print('Opção inválida !')
-        print('Código não encontrado!')
-    except ValueError:
-        print('Digite apenas números!')
+        except ValueError:
+            print('Digite apenas números!')
+            continue
+        if opcao != 1 and opcao != 2:
+            print('Escolha a opção 1 ou a opção 2!')
+            continue
+        if opcao == 1:
+            novo = ler_nome()
+            resultado[1] = novo
+            print('Nome atualizado!')
+            return
+        elif opcao == 2:
+            newprice = ler_preco()
+            resultado[2] = newprice
+            print('Preço atualizado!')
+            return
+def ler_preco():
+    while True:
+        try:
+            preco = float(input('Digite o preço: '))
+            if preco < 0:
+                print('Preço inválido!')
+                continue
+            return preco
+        except ValueError:
+            print('Digite apenas números!')
+def ler_nome():
+    while True:
+        name = input('Nome: ').strip()
+        if not name:
+            print('Nome inválido')
+            continue
+        return name
+def ler_codigo(cadastro=False):
+    while True:
+        try:
+            codigo = int(input('Digite o código: '))
+            if codigo < 0:
+                print('Número inválido!')
+                continue
+            if cadastro:
+                resultado = buscar(codigo)
+                if resultado is not None:
+                    print('Código já utilizado')
+                    continue
+            return codigo
+        except ValueError:
+            print('Digite apenas números!')
 def menu():
     while True:
         print('1 - Cadastrar\n2 - Exibir\n3 - Ordenar\n4 - Buscar\n5 - Remover\n6 - Editar\n7 - Sair')
